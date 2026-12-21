@@ -12,6 +12,7 @@ import {
   Poppins,
   Work_Sans,
   Oswald,
+  Cinzel,
 } from "next/font/google";
 import type { FontKey } from "./font-options";
 
@@ -28,6 +29,8 @@ const montserrat = Montserrat({ subsets: ["latin"], display: "swap", preload: fa
 const poppins = Poppins({ subsets: ["latin"], display: "swap", preload: false, weight: ["400", "500", "600", "700"], variable: "--font-poppins" });
 const worksans = Work_Sans({ subsets: ["latin"], display: "swap", preload: false, variable: "--font-worksans" });
 const oswald = Oswald({ subsets: ["latin"], display: "swap", preload: false, variable: "--font-oswald" });
+// Cinzel es variable (400-900): letras romanas tipo inscripción, para títulos (tema Bistró)
+const cinzel = Cinzel({ subsets: ["latin"], display: "swap", preload: false, variable: "--font-cinzel" });
 
 const VARIABLE_CLASS: Record<FontKey, string> = {
   playfair: playfair.variable,
@@ -42,6 +45,7 @@ const VARIABLE_CLASS: Record<FontKey, string> = {
   poppins: poppins.variable,
   worksans: worksans.variable,
   oswald: oswald.variable,
+  cinzel: cinzel.variable,
 };
 
 // Clases que hay que poner en un contenedor para que sus tipografías estén disponibles

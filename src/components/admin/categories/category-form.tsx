@@ -10,8 +10,13 @@ import type { ImageInfo } from "@/lib/media";
 import { ImageField, type AspectOption } from "@/components/admin/dishes/image-field";
 import type { CategoryRow } from "./types";
 
-// Cuadrada: en el tema Bistró se muestra redonda, como un plato
-const CATEGORY_ASPECTS: AspectOption[] = [{ label: "1:1", value: 1 }];
+// 3:4 (vertical) es la recomendada: se ve completa a la derecha en pantallas anchas
+// y en el teléfono se muestra cuadrada recortando solo un poco arriba y abajo.
+const CATEGORY_ASPECTS: AspectOption[] = [
+  { label: "3:4 (recomendada)", value: 3 / 4 },
+  { label: "1:1", value: 1 },
+  { label: "4:3", value: 4 / 3 },
+];
 
 export function CategoryForm({
   category,
@@ -73,10 +78,9 @@ export function CategoryForm({
 
       <ImageField
         label="Foto de la categoría (opcional)"
-        hint="Se muestra redonda junto a la categoría en el tema Bistró y en la pantalla TV. Usa una foto cuadrada del plato más representativo."
+        hint="Se muestra en todos los temas si «Mostrar fotos de las categorías» está activado en Apariencia: cuadrada en el teléfono y alta a la derecha de los platos en pantallas anchas. Para que se vea nítida: foto de al menos 1200 px, recorte 3:4, con el plato centrado y buena luz."
         aspects={CATEGORY_ASPECTS}
-        round
-        previewWidth="w-28"
+        previewWidth="w-32"
         value={image}
         onChange={setImage}
       />

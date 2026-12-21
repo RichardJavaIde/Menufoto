@@ -6,6 +6,7 @@ export const SAMPLE_MENU: MenuCategory[] = [
     id: "sample-1",
     name: "Entradas",
     description: "Para comenzar",
+    image: null,
     dishes: [
       {
         id: "s1",
@@ -31,6 +32,7 @@ export const SAMPLE_MENU: MenuCategory[] = [
     id: "sample-2",
     name: "Platos fuertes",
     description: "Cocina criolla de la casa",
+    image: null,
     dishes: [
       {
         id: "s3",

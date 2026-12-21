@@ -14,6 +14,9 @@ export type Appearance = {
   colorText: string | null;
   fontHeading: string | null;
   fontBody: string | null;
+  // Fotos en el menú público (cualquier tema)
+  showDishPhotos: boolean;
+  showCategoryPhotos: boolean;
 };
 
 export type ResolvedTheme = {
@@ -21,7 +24,15 @@ export type ResolvedTheme = {
   colors: ThemeColors;
   fonts: { heading: FontKey; body: FontKey };
   style: CSSProperties;
-  attrs: { heading: string; dish: string; divider: string; price: string; tag: string };
+  attrs: {
+    heading: string;
+    dish: string;
+    divider: string;
+    price: string;
+    tag: string;
+    frame: string;
+    sectionPhoto: string;
+  };
 };
 
 const RADIUS: Record<Radius, string> = {
@@ -125,6 +136,8 @@ export function resolveTheme(appearance: Appearance): ResolvedTheme {
       divider: theme.divider,
       price: theme.price,
       tag: theme.tag,
+      frame: theme.frame,
+      sectionPhoto: theme.sectionPhoto,
     },
   };
 }

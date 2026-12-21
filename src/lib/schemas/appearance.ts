@@ -14,4 +14,6 @@ export const appearanceSchema = z.object({
   colorText: hexColor,
   fontHeading: font,
   fontBody: font,
+  showDishPhotos: z.boolean(),
+  showCategoryPhotos: z.boolean(),
 });

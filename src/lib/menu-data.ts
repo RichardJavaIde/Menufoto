@@ -18,6 +18,7 @@ export const getMenuData = cache(async () => {
       where: { active: true, dishes: { some: { visible: true } } },
       orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
       include: {
+        image: true,
         dishes: {
           where: { visible: true },
           orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
@@ -38,12 +39,15 @@ export const getMenuData = cache(async () => {
     colorText: settings?.colorText ?? null,
     fontHeading: settings?.fontHeading ?? null,
     fontBody: settings?.fontBody ?? null,
+    showDishPhotos: settings?.showDishPhotos ?? true,
+    showCategoryPhotos: settings?.showCategoryPhotos ?? true,
   };
 
   const menu: MenuCategory[] = categories.map((c) => ({
     id: c.id,
     name: c.name,
     description: c.description,
+    image: c.image ? toImageInfo(c.image) : null,
     dishes: c.dishes.map((d) => ({
       id: d.id,
       name: d.name,

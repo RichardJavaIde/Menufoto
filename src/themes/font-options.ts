@@ -12,6 +12,7 @@ export const FONT_OPTIONS = {
   poppins: { label: "Poppins", kind: "Sans redondeada", stack: "var(--font-poppins), system-ui, sans-serif" },
   worksans: { label: "Work Sans", kind: "Sans editorial", stack: "var(--font-worksans), system-ui, sans-serif" },
   oswald: { label: "Oswald", kind: "Sans condensada", stack: "var(--font-oswald), Impact, sans-serif" },
+  cinzel: { label: "Cinzel", kind: "Romana de títulos", stack: "var(--font-cinzel), Georgia, serif" },
 } as const;
 
 export type FontKey = keyof typeof FONT_OPTIONS;

@@ -883,3 +883,178 @@ html:has(.mt-zoom[open]) {
 .mt-zoom-close:hover {
   background: rgb(255 255 255 / 0.28);
 }
+/* =====================================================================
+   Tema Bistró: marco, títulos en banda y filas de platos.
+   Cada regla depende de un data-attr propio (frame, ribbon, rows,
+   section-photo="framed"), así que no cambia nada en los otros temas.
+   ===================================================================== */
+
+/* ----- Marco: banda del color principal con una línea fina de acento por dentro ----- */
+.mt-root[data-frame="bistro"] .mt-container {
+  max-width: 54rem;
+}
+.mt-root[data-frame="bistro"] .mt-menu {
+  padding: 1.6rem 0.95rem 2rem;
+  border: 6px solid var(--m-primary);
+  border-radius: calc(var(--m-radius) + 0.25rem);
+  /* 1.ª sombra: hueco del color de fondo · 2.ª sombra: la línea dorada */
+  box-shadow:
+    inset 0 0 0 3px var(--m-bg),
+    inset 0 0 0 4px var(--m-accent);
+  background-color: color-mix(in srgb, var(--m-surface) 60%, transparent);
+}
+
+/* ----- Títulos: banda redondeada a la derecha + línea fina que sigue ----- */
+.mt-root[data-heading="ribbon"] .mt-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.mt-root[data-heading="ribbon"] .mt-heading-name {
+  max-width: 100%;
+  padding: 0.38rem 1.5rem 0.32rem 1rem;
+  border-radius: 0.25rem 999px 999px 0.25rem;
+  background: var(--m-primary);
+  color: var(--m-on-primary);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.mt-root[data-heading="ribbon"] .mt-heading::after {
+  content: "";
+  order: 1;
+  flex: 1;
+  min-width: 1.5rem;
+  height: 1px;
+  margin-left: 0.6rem;
+  background: var(--m-accent);
+}
+.mt-root[data-heading="ribbon"] .mt-heading-desc {
+  order: 2;
+  flex-basis: 100%;
+  margin-top: 0.4rem;
+  font-style: italic;
+}
+
+/* ----- Platos en filas: nombre y precio en la misma línea, línea fina entre platos ----- */
+.mt-root[data-dish="rows"] .mt-dishes {
+  gap: 0;
+  margin-top: calc(var(--m-gap) * 0.6);
+}
+.mt-root[data-dish="rows"] .mt-dish {
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--m-accent) 40%, transparent);
+}
+.mt-root[data-dish="rows"] .mt-dish:last-child {
+  border-bottom: 0;
+}
+.mt-root[data-dish="rows"] .mt-dish-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+.mt-root[data-dish="rows"] .mt-dish-desc {
+  margin-top: 0.15rem;
+  font-size: 0.86rem;
+  font-style: italic;
+}
+/* Miniatura redonda a la izquierda (si "Mostrar fotos de los platos" está activado) */
+.mt-root[data-dish="rows"] .mt-dish-media {
+  width: 3.6rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px var(--m-bg),
+    0 0 0 3px color-mix(in srgb, var(--m-accent) 65%, transparent);
+}
+@container (min-width: 620px) {
+  .mt-root[data-frame="bistro"] .mt-menu {
+    padding: 2.5rem 2.25rem 2.75rem;
+    border-width: 10px;
+    box-shadow:
+      inset 0 0 0 5px var(--m-bg),
+      inset 0 0 0 6px var(--m-accent);
+  }
+  .mt-root[data-heading="ribbon"] .mt-heading-name {
+    font-size: 1.3rem;
+  }
+}
+
+/* =====================================================================
+   Foto de la categoría (todos los temas; ajuste "Mostrar fotos de las categorías").
+   Solo existe en el HTML si la categoría tiene foto y el ajuste está activado.
+   - Teléfono: cuadrada con esquinas redondeadas, al ancho del contenido
+     (respetando el margen), entre el título y los platos.
+   - Pantallas anchas: rectángulo vertical a la derecha que se estira a lo alto
+     de la lista; si la lista es larga, la foto acompaña al bajar (sticky).
+   "object-fit: cover" nunca deforma la foto: solo recorta lo que sobra.
+   ===================================================================== */
+.mt-section[data-has-photo] {
+  display: flex;
+  flex-direction: column;
+}
+.mt-section[data-has-photo] .mt-heading {
+  order: 0;
+}
+.mt-section-photo {
+  order: 1;
+  margin: var(--m-gap) 0 0;
+}
+.mt-section[data-has-photo] .mt-dishes {
+  order: 2;
+}
+.mt-section-photo img,
+.mt-section-photo .mt-placeholder {
+  display: block;
+  width: 100%;
+  /* Teléfono: rectángulo horizontal 3:2 a todo el ancho, para que se vean más platos sin bajar */
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  /* Sigue el redondeo de cada tema, siempre con un mínimo para que se vea redondeada */
+  border-radius: calc(var(--m-radius) + 0.5rem);
+}
+/* Bistró: línea fina de acento alrededor, a juego con el marco de la carta */
+.mt-root[data-section-photo="framed"] .mt-section-photo img,
+.mt-root[data-section-photo="framed"] .mt-section-photo .mt-placeholder {
+  box-shadow:
+    0 0 0 3px var(--m-bg),
+    0 0 0 4px var(--m-accent);
+}
+
+@container (min-width: 620px) {
+  .mt-section[data-has-photo] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(13rem, 38%);
+    column-gap: 2rem;
+  }
+  .mt-section[data-has-photo] .mt-heading {
+    grid-column: 1 / -1;
+  }
+  .mt-section[data-has-photo] .mt-dishes {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  /* Con la foto al lado no caben dos columnas de tarjetas (Moderno) */
+  .mt-root[data-dish="card"] .mt-section[data-has-photo] .mt-dishes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mt-section-photo {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: stretch; /* ocupa todo el alto de la lista */
+    min-height: 20rem;
+  }
+  .mt-section-photo img,
+  .mt-section-photo .mt-placeholder {
+    position: sticky;
+    top: 4.75rem; /* debajo de la barra de categorías */
+    aspect-ratio: auto;
+    height: min(100%, calc(100svh - 6.5rem));
+    min-height: 20rem;
+  }
+}

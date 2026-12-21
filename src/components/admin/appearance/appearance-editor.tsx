@@ -65,8 +65,9 @@ export function AppearanceEditor({
   const primaryContrast = contrastRatio(resolved.colors.primary, resolved.colors.background);
 
   function selectTheme(id: string) {
-    // Al cambiar de tema se restauran sus colores y tipografías originales
-    setState({
+    // Al cambiar de tema se restauran sus colores y tipografías originales.
+    // Los interruptores de fotos son preferencias del restaurante: se conservan.
+    setState((s) => ({
       themeId: id,
       colorBackground: null,
       colorText: null,
@@ -74,7 +75,9 @@ export function AppearanceEditor({
       colorAccent: null,
       fontHeading: null,
       fontBody: null,
-    });
+      showDishPhotos: s.showDishPhotos,
+      showCategoryPhotos: s.showCategoryPhotos,
+    }));
   }
 
   function setField<K extends keyof Appearance>(key: K, value: Appearance[K]) {
@@ -90,6 +93,8 @@ export function AppearanceEditor({
       colorAccent: null,
       fontHeading: null,
       fontBody: null,
+      showDishPhotos: s.showDishPhotos,
+      showCategoryPhotos: s.showCategoryPhotos,
     }));
   }
 
@@ -169,6 +174,44 @@ export function AppearanceEditor({
               Este tema muestra las fotos en proporción {theme.image.aspect.replace("/", ":")}. Las fotos con
               otra proporción se ajustan con un recorte centrado, sin deformarse.
             </p>
+          </section>
+
+          {/* Interruptores de fotos: funcionan en todos los temas */}
+          <section>
+            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-neutral-500">Fotos</h2>
+            <div className="space-y-4 rounded-xl bg-white p-4 ring-1 ring-neutral-200">
+              <label className="flex items-start gap-3">
+                <input
+                  type="checkbox"
+                  checked={state.showDishPhotos}
+                  onChange={(e) => setField("showDishPhotos", e.target.checked)}
+                  className="mt-0.5 h-4 w-4"
+                />
+                <span>
+                  <span className="block text-sm font-medium">Mostrar fotos de los platos</span>
+                  <span className="block text-xs text-neutral-500">
+                    Desactivado, la carta se ve solo con texto y carga más rápido. Cada tema usa su diseño para
+                    platos sin foto.
+                  </span>
+                </span>
+              </label>
+              <label className="flex items-start gap-3">
+                <input
+                  type="checkbox"
+                  checked={state.showCategoryPhotos}
+                  onChange={(e) => setField("showCategoryPhotos", e.target.checked)}
+                  className="mt-0.5 h-4 w-4"
+                />
+                <span>
+                  <span className="block text-sm font-medium">Mostrar fotos de las categorías</span>
+                  <span className="block text-xs text-neutral-500">
+                    La foto se sube en <strong>Categorías</strong>. En el teléfono se ve grande y cuadrada debajo
+                    del título; en pantallas anchas, a la derecha de los platos. Las categorías sin foto ocupan
+                    todo el ancho.
+                  </span>
+                </span>
+              </label>
+            </div>
           </section>
 
           <section>
@@ -321,6 +364,8 @@ export function AppearanceEditor({
                     categories={previewCategories}
                     symbol={currencySymbol}
                     placeholderImages={placeholder}
+                    showDishPhotos={state.showDishPhotos}
+                    showCategoryPhotos={state.showCategoryPhotos}
                   />
                 </div>
               </MenuTheme>

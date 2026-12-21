@@ -39,13 +39,17 @@ export function DishItem({
   symbol,
   categoryName = "",
   placeholder = false,
+  showImage = true,
 }: {
   dish: MenuDish;
   symbol: string;
   categoryName?: string;
   placeholder?: boolean;
+  // false = "Mostrar fotos de los platos" apagado: el plato se dibuja como uno sin foto,
+  // con el diseño que cada tema ya tiene para ese caso (y la foto ni se descarga)
+  showImage?: boolean;
 }) {
-  const hasImage = Boolean(dish.image) || placeholder;
+  const hasImage = showImage && (Boolean(dish.image) || placeholder);
 
   // Texto sobre el que busca el menú público (ya sin tildes ni mayúsculas)
   const searchText = normalizeText(
@@ -121,14 +125,26 @@ export function MenuSection({
   index,
   symbol,
   placeholderImages = false,
+  showDishPhotos = true,
+  showCategoryPhotos = true,
 }: {
   category: MenuCategory;
   index: number;
   symbol: string;
   placeholderImages?: boolean;
+  showDishPhotos?: boolean;
+  showCategoryPhotos?: boolean;
 }) {
+  // Foto de la categoría (cualquier tema): en el teléfono va cuadrada entre el título y los platos;
+  // en pantallas anchas, como un rectángulo vertical a la derecha de la lista (ver menu.css).
+  const hasPhoto = showCategoryPhotos && (Boolean(category.image) || placeholderImages);
+
   return (
-    <section id={`cat-${category.id}`} className="mt-section">
+    <section
+      id={`cat-${category.id}`}
+      className="mt-section"
+      data-has-photo={hasPhoto ? "" : undefined}
+    >
       <CategoryHeading name={category.name} description={category.description} index={index} />
       <div className="mt-dishes">
         {category.dishes.map((d) => (
@@ -138,9 +154,29 @@ export function MenuSection({
             symbol={symbol}
             categoryName={category.name}
             placeholder={placeholderImages}
+            showImage={showDishPhotos}
           />
         ))}
       </div>
+      {hasPhoto && (
+        <figure className="mt-section-photo" aria-hidden>
+          {category.image ? (
+            // Se pide la versión de 960 px: la foto ocupa mucho alto y con "cover" se amplía,
+            // así se mantiene nítida en pantallas de alta densidad.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={mediaUrl(category.image.key, 960)}
+              srcSet={mediaSrcSet(category.image.key)}
+              sizes="(min-width: 620px) 960px, 100vw"
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+          ) : (
+            <div className="mt-placeholder" />
+          )}
+        </figure>
+      )}
     </section>
   );
 }
@@ -149,10 +185,14 @@ export function MenuBody({
   categories,
   symbol,
   placeholderImages = false,
+  showDishPhotos = true,
+  showCategoryPhotos = true,
 }: {
   categories: MenuCategory[];
   symbol: string;
   placeholderImages?: boolean;
+  showDishPhotos?: boolean;
+  showCategoryPhotos?: boolean;
 }) {
   return (
     <div className="mt-menu">
@@ -164,6 +204,8 @@ export function MenuBody({
             index={i}
             symbol={symbol}
             placeholderImages={placeholderImages}
+            showDishPhotos={showDishPhotos}
+            showCategoryPhotos={showCategoryPhotos}
           />
         </div>
       ))}

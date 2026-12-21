@@ -25,6 +25,8 @@ export const THEMES: Record<ThemeId, Theme> = {
     spacing: "airy",
     texture: "paper",
     radius: "md",
+    frame: "none",
+    sectionPhoto: "plain",
   },
 
   moderno: {
@@ -50,6 +52,8 @@ export const THEMES: Record<ThemeId, Theme> = {
     spacing: "normal",
     texture: "none",
     radius: "lg",
+    frame: "none",
+    sectionPhoto: "plain",
   },
 
   rustico: {
@@ -75,6 +79,8 @@ export const THEMES: Record<ThemeId, Theme> = {
     spacing: "normal",
     texture: "linen",
     radius: "sm",
+    frame: "none",
+    sectionPhoto: "plain",
   },
 
   premium: {
@@ -100,6 +106,8 @@ export const THEMES: Record<ThemeId, Theme> = {
     spacing: "airy",
     texture: "grain",
     radius: "md",
+    frame: "none",
+    sectionPhoto: "plain",
   },
 
   editorial: {
@@ -125,6 +133,35 @@ export const THEMES: Record<ThemeId, Theme> = {
     spacing: "normal",
     texture: "none",
     radius: "none",
+    frame: "none",
+    sectionPhoto: "plain",
+  },
+
+  bistro: {
+    id: "bistro",
+    name: "Bistró",
+    description: "Café y brunch: crema, verde bosque y dorado, títulos en banda y fotos redondas por categoría.",
+    colors: {
+      background: "#f6efe1",
+      surface: "#fbf6ec",
+      text: "#1f2a22",
+      muted: "#6b6455",
+      primary: "#1d4d33",
+      accent: "#b38b3f",
+      border: "#dccfb2",
+    },
+    fonts: { heading: "cinzel", body: "baskerville" },
+    heading: "ribbon",
+    dish: "rows",
+    divider: "ornament",
+    price: "plain",
+    tag: "outline",
+    image: { aspect: "1/1", shape: "circle" },
+    spacing: "normal",
+    texture: "paper",
+    radius: "lg",
+    frame: "bistro",
+    sectionPhoto: "framed",
   },
 };
 

@@ -60,7 +60,12 @@ export default async function PublicMenuPage() {
             <p className="mt-empty">Pronto publicaremos nuestra carta.</p>
           ) : (
             <>
-              <MenuBody categories={categories} symbol={restaurant.currencySymbol} />
+              <MenuBody
+                categories={categories}
+                symbol={restaurant.currencySymbol}
+                showDishPhotos={appearance.showDishPhotos}
+                showCategoryPhotos={appearance.showCategoryPhotos}
+              />
               <p id="mt-no-results" className="mt-empty" role="status" hidden />
             </>
           )}

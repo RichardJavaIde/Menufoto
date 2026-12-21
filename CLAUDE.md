@@ -4,7 +4,7 @@ Memoria del proyecto para quien lo modifique (personas o Claude Code). Léelo co
 
 ## 1. Qué es
 
-Aplicación web de **menú digital visual para un restaurante** (una instalación = un restaurante), con panel de administración, 5 temas visuales, pipeline de fotos y **Modo TV** (cartelería digital para televisores). Se comercializa: cada cliente tiene su propia instancia (BD, variables, volumen de fotos) corriendo la **misma imagen Docker**.
+Aplicación web de **menú digital visual para un restaurante** (una instalación = un restaurante), con panel de administración, 6 temas visuales, pipeline de fotos y **Modo TV** (cartelería digital para televisores). Se comercializa: cada cliente tiene su propia instancia (BD, variables, volumen de fotos) corriendo la **misma imagen Docker**.
 
 Stack: Next.js 16 (App Router) + TypeScript + Prisma 6 + PostgreSQL. Fotos con `sharp` (WebP + recorte). Validación con `zod`.
 
@@ -80,7 +80,8 @@ Nota: las rutas de la API deben estar exactamente en `src/app/api/tv/[token]/…
 3. Toda regla de permisos va en el servidor; la UI solo la refleja (`canManageTv`, etc.). Si agregas una prop a un componente, pásala en **todos** sus usos.
 4. Validación en `zod` en `src/lib/schemas`; la action devuelve errores legibles en español.
 5. Textos de interfaz en **español**.
-6. No toques las variables CSS `--m-*` ni los temas sin revisar los 5 temas.
+6. No toques las variables CSS `--m-*` ni los temas sin revisar los 6 temas (elegante, moderno, rustico, premium, editorial, bistro). Las piezas propias de Bistró (`frame`, heading `ribbon`, dish `rows`, `sectionPhoto: "framed"`) van al final de `menu.css`, siempre condicionadas a su data-attr. La foto de categoría y los interruptores `showDishPhotos` / `showCategoryPhotos` (Apariencia) valen para todos los temas y se aplican en `menu-parts.tsx` (no por CSS).
+6b. Tras una migración, si el panel deja de responder (botones sin efecto), detén el servidor, borra `.next` (`Remove-Item -Recurse -Force .next`) y vuelve a arrancar.
 7. Cambios al reproductor TV deben conservar el comportamiento sin conexión y el ETag; probar con el servidor reiniciado (bootId) y con la red cortada.
 8. Antes de entregar: `npx tsc --noEmit`, `npm run build`, probar en local y en el cliente de pruebas.
 9. Nunca subir `.env` ni credenciales. Nunca publicar directo a un cliente real sin respaldo.

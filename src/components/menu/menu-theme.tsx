@@ -21,6 +21,8 @@ export function MenuTheme({
       data-divider={attrs.divider}
       data-price={attrs.price}
       data-tag={attrs.tag}
+      data-frame={attrs.frame}
+      data-section-photo={attrs.sectionPhoto}
     >
       {children}
     </div>

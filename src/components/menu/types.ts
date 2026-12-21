@@ -17,5 +17,7 @@ export type MenuCategory = {
   id: string;
   name: string;
   description: string | null;
+  // Foto opcional de la categoría (la muestran los temas con foto de sección, como Bistró)
+  image: ImageInfo | null;
   dishes: MenuDish[];
 };
