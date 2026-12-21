@@ -23,7 +23,7 @@ Stack: Next.js 16 (App Router) + TypeScript + Prisma 6 + PostgreSQL. Fotos con `
 3. Commit, push, crear tag `vX.Y.Z` y subirlo → Actions publica la imagen.
 4. Desplegar primero en el **cliente de pruebas** y probar.
 5. Hacer respaldo de BD y fotos, y recién entonces actualizar los clientes reales.
-- Estado: `v1.1.0` (Modo TV fases 1–2) desplegada. `v1.2.0` (fase 3: latido, wake lock, recarga 6 h; sin migraciones) pendiente de publicar.
+- Estado: `v1.2.0` (Modo TV fase 3) con tag subido. `v1.3.0` en preparación: tema Bistró, foto de categoría, interruptores de fotos y ofertas en el menú público. Trae 3 migraciones que solo añaden columnas (`Category.imageId`, `showDishPhotos`, `showCategoryPhotos`, `showOffersSection`), así que volver a `v1.2.0` sigue siendo posible.
 
 ## 3. Desarrollo local
 
@@ -89,7 +89,11 @@ Nota: las rutas de la API deben estar exactamente en `src/app/api/tv/[token]/…
 
 ## 8. Pendiente / ideas
 
-- Publicar `v1.2.0` (fase 3).
+- Publicar `v1.3.0` (cliente de pruebas → respaldo → parquebar).
+- Evaluar adaptar el sistema a tiendas (cliente: pinturería con 3 sucursales). Camino recomendado: tipo de negocio configurable en la misma imagen (textos, presentaciones con precio, colores, importación desde Excel). Pendiente de las respuestas del cliente.
+- Next.js actualizado a 16.4.6 (la 16.3.8 fallaba a veces al compilar las fuentes de Google, vercel/next.js#99114). Opcional: guardar las fuentes en el proyecto con `next/font/local` para no depender de Google al compilar.
+- Lint: `eslint-config-next` 16.4.6 trae reglas nuevas (`react-hooks/purity`, `react-hooks/set-state-in-effect`) que marcan 5 errores en código anterior: `admin/tv/page.tsx`, `qr-generator.tsx` (2) y `tv-player.tsx` (2). No bloquean la publicación, porque el Docker solo ejecuta `npm run build`. Corregir `tv-player.tsx` junto con el trabajo de la TV, probando sin internet y con el servidor reiniciado.
+- Advertencias de Turbopack en `src/lib/storage.ts` ("Dynamic filesystem access"): no impiden compilar. Se pueden silenciar con `/*turbopackIgnore: true*/`.
 - Probar en hardware real (Fire TV, Android TV): wake lock (Silk puede no soportarlo), protector de pantalla, recarga de 6 h, comportamiento tras corte de luz. Existe una guía de instalación para clientes (Fire TV y Android TV).
 - Retirar la app antigua de Coolify "Public Git" y su volumen; verificar el log del cron de respaldo de fotos; monitoreo opcional.
 - A futuro: sistema de facturación/suscripción para el operador (aún sin diseñar).
