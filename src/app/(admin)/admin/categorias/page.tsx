@@ -1,6 +1,7 @@
 ﻿//src/app/(admin)/admin/categorias/page.tsx
 import { prisma } from "@/lib/prisma";
 import { requireSection } from "@/lib/auth";
+import { toImageInfo } from "@/lib/media";
 import { CategoriesManager } from "@/components/admin/categories/categories-manager";
 
 export default async function CategoriasPage() {
@@ -8,7 +9,7 @@ export default async function CategoriasPage() {
 
   const categories = await prisma.category.findMany({
     orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
-    include: { _count: { select: { dishes: true } } },
+    include: { _count: { select: { dishes: true } }, image: true },
   });
 
   return (
@@ -19,6 +20,7 @@ export default async function CategoriasPage() {
         description: c.description,
         active: c.active,
         dishCount: c._count.dishes,
+        image: c.image ? toImageInfo(c.image) : null,
       }))}
     />
   );

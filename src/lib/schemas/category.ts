@@ -17,10 +17,14 @@ const description = z
 
 const id = z.string().min(1);
 
+// Foto opcional de la categoría (null = sin foto)
+const imageId = z.string().min(1).nullable();
+
 export const createCategorySchema = z.object({
   name,
   description,
   active: z.boolean(),
+  imageId,
 });
 
 export const updateCategorySchema = z.object({
@@ -28,6 +32,7 @@ export const updateCategorySchema = z.object({
   name,
   description,
   active: z.boolean(),
+  imageId,
 });
 
 export const categoryIdSchema = z.object({ id });

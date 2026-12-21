@@ -67,6 +67,8 @@ model Image {
   createdAt  DateTime @default(now())
 
   dishes  Dish[]
+  // NUEVO: foto decorativa de categoría (tema Bistró)
+  categories Category[]
   logoOf  RestaurantSettings[] @relation("Logo")
   coverOf RestaurantSettings[] @relation("Cover")
   tvSlideImages TvSlideImage[]
@@ -80,6 +82,11 @@ model Category {
   active      Boolean  @default(true)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+
+  // NUEVO: foto opcional de la categoría (se muestra en el tema Bistró y en la TV).
+  // Si se borra la imagen, la categoría queda sin foto (no se borra la categoría).
+  imageId String?
+  image   Image?  @relation(fields: [imageId], references: [id], onDelete: SetNull)
 
   dishes Dish[]
   tvSlides TvSlide[]
@@ -167,6 +174,8 @@ model RestaurantSettings {
   colorText       String?
   fontHeading     String?
   fontBody        String?
+  // NUEVO: mostrar miniatura de cada plato en los temas que lo permiten (Bistró)
+  showDishPhotos  Boolean @default(true)
 
   updatedAt DateTime @updatedAt
 }

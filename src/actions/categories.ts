@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireSection } from "@/lib/auth";
+import { deleteImageById, isImageFree } from "@/lib/images";
 import type { ActionResult } from "@/lib/action-result";
 import {
   createCategorySchema,
@@ -24,6 +25,8 @@ function dbError(e: unknown): ActionResult {
   return { ok: false, error: "Ocurrió un error inesperado. Intenta de nuevo." };
 }
 
+const IMAGE_UNAVAILABLE = "La foto ya no está disponible. Súbela de nuevo.";
+
 function refresh() {
   revalidatePath("/admin", "layout");
   revalidatePath("/"); // menú público
@@ -34,13 +37,17 @@ export async function createCategoryAction(input: unknown): Promise<ActionResult
 
   const parsed = createCategorySchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
-  const { name, description, active } = parsed.data;
+  const { name, description, active, imageId } = parsed.data;
 
   try {
+    if (imageId && !(await isImageFree(imageId))) {
+      return { ok: false, error: IMAGE_UNAVAILABLE };
+    }
+
     const last = await prisma.category.aggregate({ _max: { sortOrder: true } });
     const sortOrder = (last._max.sortOrder ?? -1) + 1;
 
-    await prisma.category.create({ data: { name, description, active, sortOrder } });
+    await prisma.category.create({ data: { name, description, active, imageId, sortOrder } });
   } catch (e) {
     return dbError(e);
   }
@@ -54,12 +61,30 @@ export async function updateCategoryAction(input: unknown): Promise<ActionResult
 
   const parsed = updateCategorySchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
-  const { id, name, description, active } = parsed.data;
+  const { id, name, description, active, imageId } = parsed.data;
+
+  let previousImageId: string | null = null;
 
   try {
-    await prisma.category.update({ where: { id }, data: { name, description, active } });
+    const current = await prisma.category.findUnique({ where: { id }, select: { imageId: true } });
+    if (!current) return { ok: false, error: "La categoría ya no existe" };
+    previousImageId = current.imageId;
+
+    if (imageId && imageId !== current.imageId && !(await isImageFree(imageId))) {
+      return { ok: false, error: IMAGE_UNAVAILABLE };
+    }
+
+    await prisma.category.update({
+      where: { id },
+      data: { name, description, active, imageId },
+    });
   } catch (e) {
     return dbError(e);
+  }
+
+  // Si la foto cambió o se quitó, la anterior se borra de la base y del disco
+  if (previousImageId && previousImageId !== imageId) {
+    await deleteImageById(previousImageId).catch((e) => console.error(e));
   }
 
   refresh();
@@ -144,7 +169,11 @@ export async function deleteCategoryAction(input: unknown): Promise<ActionResult
       };
     }
 
-    await prisma.category.delete({ where: { id } });
+    const deleted = await prisma.category.delete({ where: { id }, select: { imageId: true } });
+    // La foto de la categoría ya no la usa nadie: se borra de la base y del disco
+    if (deleted.imageId) {
+      await deleteImageById(deleted.imageId).catch((e) => console.error(e));
+    }
   } catch (e) {
     return dbError(e);
   }

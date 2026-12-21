@@ -65,12 +65,13 @@ function offerData(
     offerEnd: p.offerEnd ? zonedTimeToUtc(p.offerEnd, "23:59:59", timeZone) : null,
   };
 }
-// Una foto solo se puede asignar si existe y no está en uso por otro plato, el logo o la portada
+// Una foto solo se puede asignar si existe y no está en uso por otro plato, una categoría, el logo o la portada
 async function imageIsFree(imageId: string) {
   const found = await prisma.image.findFirst({
     where: {
       id: imageId,
       dishes: { none: {} },
+      categories: { none: {} },
       logoOf: { none: {} },
       coverOf: { none: {} },
     },

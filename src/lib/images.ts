@@ -123,12 +123,14 @@ export async function deleteImageById(id: string) {
   await removeFiles(image.fileKey);
 }
 
-// Borra fotos subidas que nunca se asignaron a nada (formulario cancelado)
+// Borra fotos subidas que nunca se asignaron a nada (formulario cancelado).
+// IMPORTANTE: al añadir una relación nueva a Image, añadirla también aquí y en isImageFree.
 export async function cleanupOrphanImages() {
   const orphans = await prisma.image.findMany({
     where: {
       createdAt: { lt: new Date(Date.now() - 60 * 60 * 1000) },
       dishes: { none: {} },
+      categories: { none: {} },
       logoOf: { none: {} },
       coverOf: { none: {} },
       tvSlideImages: { none: {} },
@@ -138,12 +140,13 @@ export async function cleanupOrphanImages() {
   for (const o of orphans) await deleteImageById(o.id);
 }
 
-// Una foto se puede asignar solo si existe y no la usa ningún plato, el logo, la portada ni una diapositiva
+// Una foto se puede asignar solo si existe y no la usa ningún plato, categoría, el logo, la portada ni una diapositiva
 export async function isImageFree(id: string) {
   const found = await prisma.image.findFirst({
     where: {
       id,
       dishes: { none: {} },
+      categories: { none: {} },
       logoOf: { none: {} },
       coverOf: { none: {} },
       tvSlideImages: { none: {} },

@@ -6,7 +6,12 @@ import { createCategoryAction, updateCategoryAction } from "@/actions/categories
 import { notify } from "@/lib/notify";
 import { Spinner } from "@/components/ui/spinner";
 import { inputClass, primaryButton, secondaryButton } from "@/components/ui/styles";
+import type { ImageInfo } from "@/lib/media";
+import { ImageField, type AspectOption } from "@/components/admin/dishes/image-field";
 import type { CategoryRow } from "./types";
+
+// Cuadrada: en el tema Bistró se muestra redonda, como un plato
+const CATEGORY_ASPECTS: AspectOption[] = [{ label: "1:1", value: 1 }];
 
 export function CategoryForm({
   category,
@@ -20,14 +25,16 @@ export function CategoryForm({
   const [name, setName] = useState(category?.name ?? "");
   const [description, setDescription] = useState(category?.description ?? "");
   const [active, setActive] = useState(category?.active ?? true);
+  const [image, setImage] = useState<ImageInfo | null>(category?.image ?? null);
   const [pending, startTransition] = useTransition();
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
+    const imageId = image?.id ?? null;
     startTransition(async () => {
       const result = category
-        ? await updateCategoryAction({ id: category.id, name, description, active })
-        : await createCategoryAction({ name, description, active });
+        ? await updateCategoryAction({ id: category.id, name, description, active, imageId })
+        : await createCategoryAction({ name, description, active, imageId });
       if (notify(result)) onDone();
     });
   }
@@ -63,6 +70,16 @@ export function CategoryForm({
           className={inputClass}
         />
       </div>
+
+      <ImageField
+        label="Foto de la categoría (opcional)"
+        hint="Se muestra redonda junto a la categoría en el tema Bistró y en la pantalla TV. Usa una foto cuadrada del plato más representativo."
+        aspects={CATEGORY_ASPECTS}
+        round
+        previewWidth="w-28"
+        value={image}
+        onChange={setImage}
+      />
 
       <label className="flex items-center gap-2 text-sm">
         <input
