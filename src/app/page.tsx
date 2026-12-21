@@ -5,7 +5,7 @@ import { resolveTheme } from "@/themes/resolve";
 import { fontVariableClasses } from "@/themes/fonts";
 import { MenuTheme } from "@/components/menu/menu-theme";
 import { MenuHeader } from "@/components/menu/menu-header";
-import { MenuBody } from "@/components/menu/menu-parts";
+import { MenuBody, OFFERS_SECTION_ID, offerDishes } from "@/components/menu/menu-parts";
 import { MenuFooter } from "@/components/menu/menu-footer";
 import { CategoryNav } from "@/components/menu/category-nav";
 import { RestaurantJsonLd } from "@/components/menu/json-ld";
@@ -34,6 +34,15 @@ export default async function PublicMenuPage() {
   const resolved = resolveTheme(appearance);
   const fontClasses = fontVariableClasses([resolved.fonts.heading, resolved.fonts.body]);
 
+  // Botones de la barra: "Ofertas" va primero, solo si hay ofertas activas hoy
+  // y el interruptor "Mostrar las ofertas primero" está activado
+  const navItems = [
+    ...(appearance.showOffersSection && offerDishes(categories).length > 0
+      ? [{ id: OFFERS_SECTION_ID, name: "Ofertas" }]
+      : []),
+    ...categories.map((c) => ({ id: c.id, name: c.name })),
+  ];
+
   return (
     <div className={fontClasses}>
       <RestaurantJsonLd
@@ -52,7 +61,7 @@ export default async function PublicMenuPage() {
         />
 
         {categories.length > 0 && (
-          <CategoryNav items={categories.map((c) => ({ id: c.id, name: c.name }))} />
+          <CategoryNav items={navItems} />
         )}
 
                 <main className="mt-container">
@@ -65,6 +74,7 @@ export default async function PublicMenuPage() {
                 symbol={restaurant.currencySymbol}
                 showDishPhotos={appearance.showDishPhotos}
                 showCategoryPhotos={appearance.showCategoryPhotos}
+                showOffersSection={appearance.showOffersSection}
               />
               <p id="mt-no-results" className="mt-empty" role="status" hidden />
             </>

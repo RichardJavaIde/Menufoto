@@ -2,6 +2,7 @@
 import { formatPrice } from "@/lib/format";
 import { mediaSrcSet, mediaUrl } from "@/lib/media";
 import { normalizeText } from "@/lib/search";
+import { offerDiscountPercent } from "@/lib/offers";
 import type { MenuCategory, MenuDish } from "./types";
 
 export function Divider() {
@@ -18,15 +19,18 @@ export function CategoryHeading({
   name,
   description,
   index,
+  mark,
 }: {
   name: string;
   description: string | null;
   index: number;
+  // Sustituye al número en los temas que lo muestran (la sección Ofertas usa ★)
+  mark?: string;
 }) {
   return (
     <header className="mt-heading">
       <span className="mt-heading-num" aria-hidden>
-        {String(index + 1).padStart(2, "0")}
+        {mark ?? String(index + 1).padStart(2, "0")}
       </span>
       <h2 className="mt-heading-name">{name}</h2>
       {description && <p className="mt-heading-desc">{description}</p>}
@@ -40,6 +44,7 @@ export function DishItem({
   categoryName = "",
   placeholder = false,
   showImage = true,
+  searchable = true,
 }: {
   dish: MenuDish;
   symbol: string;
@@ -48,8 +53,13 @@ export function DishItem({
   // false = "Mostrar fotos de los platos" apagado: el plato se dibuja como uno sin foto,
   // con el diseño que cada tema ya tiene para ese caso (y la foto ni se descarga)
   showImage?: boolean;
+  // false en las copias de la sección Ofertas: así el buscador no cuenta el plato dos veces
+  searchable?: boolean;
 }) {
   const hasImage = showImage && (Boolean(dish.image) || placeholder);
+  const offer = dish.offerPriceCents;
+  const discount = offer !== null ? offerDiscountPercent(dish.priceCents, offer) : 0;
+  const price = formatPrice(offer ?? dish.priceCents, symbol);
 
   // Texto sobre el que busca el menú público (ya sin tildes ni mayúsculas)
   const searchText = normalizeText(
@@ -59,13 +69,15 @@ export function DishItem({
       categoryName,
       ...dish.tags.map((t) => t.name),
       dish.available ? "" : "agotado",
+      offer !== null ? "oferta" : "",
     ].join(" ")
   );
 
   return (
     <article
       className="mt-dish"
-      data-search={searchText}
+      data-search={searchable ? searchText : undefined}
+      data-offer={offer !== null ? "" : undefined}
       data-has-image={hasImage ? "" : undefined}
       data-soldout={!dish.available ? "" : undefined}
     >
@@ -73,7 +85,9 @@ export function DishItem({
         <div className="mt-dish-media"
           data-zoom-src={dish.image ? mediaUrl(dish.image.key, 960) : undefined}
           data-zoom-name={dish.image ? dish.name : undefined}
-          data-zoom-price={dish.image ? formatPrice(dish.priceCents, symbol) : undefined}
+          data-zoom-price={dish.image ? price : undefined}
+          data-zoom-old-price={dish.image && offer !== null ? formatPrice(dish.priceCents, symbol) : undefined}
+          data-zoom-offer={dish.image && offer !== null && dish.available ? `Oferta${discount > 0 ? ` −${discount} %` : ""}` : undefined}
           data-zoom-desc={dish.image ? (dish.description ?? "") : undefined}
           role={dish.image ? "button" : undefined}
           tabIndex={dish.image ? 0 : undefined}
@@ -99,14 +113,29 @@ export function DishItem({
         <div className="mt-dish-head">
           <h3 className="mt-dish-name">{dish.name}</h3>
           <span className="mt-dish-leader" aria-hidden />
-          <span className="mt-dish-price">{formatPrice(dish.priceCents, symbol)}</span>
+          {offer !== null ? (
+            <span
+              className="mt-dish-price"
+              aria-label={`Antes ${formatPrice(dish.priceCents, symbol)}, ahora ${price}`}
+            >
+              <s className="mt-dish-price-old" aria-hidden>
+                {formatPrice(dish.priceCents, symbol)}
+              </s>
+              <span aria-hidden>{price}</span>
+            </span>
+          ) : (
+            <span className="mt-dish-price">{price}</span>
+          )}
         </div>
 
         {dish.description && <p className="mt-dish-desc">{dish.description}</p>}
 
-        {(!dish.available || dish.tags.length > 0) && (
+        {(!dish.available || offer !== null || dish.tags.length > 0) && (
           <ul className="mt-dish-meta">
             {!dish.available && <li className="mt-soldout">Agotado</li>}
+            {offer !== null && dish.available && (
+              <li className="mt-offer">Oferta{discount > 0 ? ` −${discount} %` : ""}</li>
+            )}
             {dish.tags.map((t) => (
               <li key={t.id} className="mt-tag">
                 {t.icon && <span aria-hidden>{t.icon}</span>}
@@ -181,24 +210,65 @@ export function MenuSection({
   );
 }
 
+// Sección "Ofertas" al inicio del menú: platos disponibles con oferta activa hoy
+export const OFFERS_SECTION_ID = "ofertas";
+
+export function offerDishes(categories: MenuCategory[]) {
+  return categories.flatMap((c) =>
+    c.dishes
+      .filter((d) => d.offerPriceCents !== null && d.available)
+      .map((dish) => ({ dish, categoryName: c.name }))
+  );
+}
+
 export function MenuBody({
   categories,
   symbol,
   placeholderImages = false,
   showDishPhotos = true,
   showCategoryPhotos = true,
+  showOffersSection = true,
 }: {
   categories: MenuCategory[];
   symbol: string;
   placeholderImages?: boolean;
   showDishPhotos?: boolean;
   showCategoryPhotos?: boolean;
+  // false = interruptor "Mostrar las ofertas primero" apagado (el precio tachado se sigue viendo)
+  showOffersSection?: boolean;
 }) {
+  const offers = showOffersSection ? offerDishes(categories) : [];
+  const hasOffers = offers.length > 0;
+
   return (
     <div className="mt-menu">
+      {hasOffers && (
+        // Solo aparece si hay ofertas activas. Mientras se busca se oculta (ver menu.css)
+        <section id={`cat-${OFFERS_SECTION_ID}`} className="mt-section mt-offers">
+          <CategoryHeading
+            name="Ofertas"
+            description="Precios especiales por tiempo limitado"
+            index={0}
+            mark="★"
+          />
+          <div className="mt-dishes">
+            {offers.map(({ dish, categoryName }) => (
+              <DishItem
+                key={dish.id}
+                dish={dish}
+                symbol={symbol}
+                categoryName={categoryName}
+                placeholder={placeholderImages}
+                showImage={showDishPhotos}
+                searchable={false}
+              />
+            ))}
+          </div>
+        </section>
+      )}
       {categories.map((c, i) => (
         <div key={c.id} className="contents">
-          {i > 0 && <Divider />}
+          {(i > 0 || hasOffers) && <Divider />}
           <MenuSection
             category={c}
             index={i}

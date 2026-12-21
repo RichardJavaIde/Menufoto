@@ -2,6 +2,7 @@
 import { prisma } from "@/lib/prisma";
 import { requireSection } from "@/lib/auth";
 import { toImageInfo } from "@/lib/media";
+import { activeOfferPrice } from "@/lib/offers";
 import { ALL_FONT_VARIABLES } from "@/themes/fonts";
 import { getTheme } from "@/themes/definitions";
 import { AppearanceEditor } from "@/components/admin/appearance/appearance-editor";
@@ -42,6 +43,7 @@ export default async function AparienciaPage() {
       name: d.name,
       description: d.description,
       priceCents: d.priceCents,
+      offerPriceCents: activeOfferPrice(d),
       available: d.available,
       tags: d.tags,
       image: d.image ? toImageInfo(d.image) : null,
@@ -62,6 +64,7 @@ export default async function AparienciaPage() {
           fontBody: settings?.fontBody ?? null,
           showDishPhotos: settings?.showDishPhotos ?? true,
           showCategoryPhotos: settings?.showCategoryPhotos ?? true,
+          showOffersSection: settings?.showOffersSection ?? true,
         }}
         categories={menu}
         currencySymbol={settings?.currencySymbol ?? "RD$"}

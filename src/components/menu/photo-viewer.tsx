@@ -3,7 +3,15 @@
 
 import { useEffect, useRef, useState } from "react";
 
-type Photo = { src: string; name: string; price: string; description: string };
+type Photo = {
+  src: string;
+  name: string;
+  price: string;
+  description: string;
+  // Solo en platos con oferta activa: precio anterior (se muestra tachado) e insignia "Oferta −17 %"
+  oldPrice: string;
+  offer: string;
+};
 
 // Se monta una sola vez en el menú. Escucha los toques en cualquier foto con data-zoom-src.
 export function PhotoViewer() {
@@ -19,6 +27,8 @@ export function PhotoViewer() {
         name: el.dataset.zoomName ?? "",
         price: el.dataset.zoomPrice ?? "",
         description: el.dataset.zoomDesc ?? "",
+        oldPrice: el.dataset.zoomOldPrice ?? "",
+        offer: el.dataset.zoomOffer ?? "",
       });
     }
 
@@ -86,7 +96,17 @@ export function PhotoViewer() {
 
           <figcaption className="mt-zoom-cap">
             <span className="mt-zoom-name">{photo.name}</span>
-            <span className="mt-zoom-price">{photo.price}</span>
+            {photo.oldPrice ? (
+              <span className="mt-zoom-price" aria-label={`Antes ${photo.oldPrice}, ahora ${photo.price}`}>
+                <s className="mt-zoom-price-old" aria-hidden>
+                  {photo.oldPrice}
+                </s>
+                <span aria-hidden>{photo.price}</span>
+              </span>
+            ) : (
+              <span className="mt-zoom-price">{photo.price}</span>
+            )}
+            {photo.offer && <span className="mt-offer mt-zoom-offer">{photo.offer}</span>}
             {photo.description && <p className="mt-zoom-desc">{photo.description}</p>}
           </figcaption>
         </figure>

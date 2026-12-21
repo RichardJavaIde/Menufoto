@@ -178,6 +178,8 @@ model RestaurantSettings {
   // showDishPhotos: foto de cada plato · showCategoryPhotos: foto de cada categoría
   showDishPhotos     Boolean @default(true)
   showCategoryPhotos Boolean @default(true)
+  // Sección "Ofertas" al inicio del menú público (y su botón en la barra de categorías)
+  showOffersSection  Boolean @default(true)
 
   updatedAt DateTime @updatedAt
 }

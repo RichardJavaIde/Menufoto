@@ -17,6 +17,8 @@ export type Appearance = {
   // Fotos en el menú público (cualquier tema)
   showDishPhotos: boolean;
   showCategoryPhotos: boolean;
+  // Sección "Ofertas" al inicio del menú
+  showOffersSection: boolean;
 };
 
 export type ResolvedTheme = {

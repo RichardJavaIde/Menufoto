@@ -16,4 +16,5 @@ export const appearanceSchema = z.object({
   fontBody: font,
   showDishPhotos: z.boolean(),
   showCategoryPhotos: z.boolean(),
+  showOffersSection: z.boolean(),
 });

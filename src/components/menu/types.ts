@@ -8,6 +8,8 @@ export type MenuDish = {
   name: string;
   description: string | null;
   priceCents: number;
+  // Precio de oferta SOLO si la oferta está activa hoy (null = sin oferta)
+  offerPriceCents: number | null;
   available: boolean;
   tags: MenuTag[];
   image: ImageInfo | null;

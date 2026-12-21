@@ -2,6 +2,7 @@
 import { cache } from "react";
 import { prisma } from "@/lib/prisma";
 import { toImageInfo } from "@/lib/media";
+import { activeOfferPrice } from "@/lib/offers";
 import type { Appearance } from "@/themes/resolve";
 import type { MenuCategory } from "@/components/menu/types";
 import type { HourRow } from "@/lib/hours";
@@ -41,6 +42,7 @@ export const getMenuData = cache(async () => {
     fontBody: settings?.fontBody ?? null,
     showDishPhotos: settings?.showDishPhotos ?? true,
     showCategoryPhotos: settings?.showCategoryPhotos ?? true,
+    showOffersSection: settings?.showOffersSection ?? true,
   };
 
   const menu: MenuCategory[] = categories.map((c) => ({
@@ -53,6 +55,7 @@ export const getMenuData = cache(async () => {
       name: d.name,
       description: d.description,
       priceCents: d.priceCents,
+      offerPriceCents: activeOfferPrice(d),
       available: d.available,
       tags: d.tags,
       image: d.image ? toImageInfo(d.image) : null,

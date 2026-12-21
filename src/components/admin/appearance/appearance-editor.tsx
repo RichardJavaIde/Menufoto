@@ -77,6 +77,7 @@ export function AppearanceEditor({
       fontBody: null,
       showDishPhotos: s.showDishPhotos,
       showCategoryPhotos: s.showCategoryPhotos,
+      showOffersSection: s.showOffersSection,
     }));
   }
 
@@ -95,6 +96,7 @@ export function AppearanceEditor({
       fontBody: null,
       showDishPhotos: s.showDishPhotos,
       showCategoryPhotos: s.showCategoryPhotos,
+      showOffersSection: s.showOffersSection,
     }));
   }
 
@@ -208,6 +210,29 @@ export function AppearanceEditor({
                     La foto se sube en <strong>Categorías</strong>. En el teléfono se ve grande y cuadrada debajo
                     del título; en pantallas anchas, a la derecha de los platos. Las categorías sin foto ocupan
                     todo el ancho.
+                  </span>
+                </span>
+              </label>
+            </div>
+          </section>
+
+          {/* Sección de ofertas al inicio del menú (funciona en todos los temas) */}
+          <section>
+            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-neutral-500">Ofertas</h2>
+            <div className="rounded-xl bg-white p-4 ring-1 ring-neutral-200">
+              <label className="flex items-start gap-3">
+                <input
+                  type="checkbox"
+                  checked={state.showOffersSection}
+                  onChange={(e) => setField("showOffersSection", e.target.checked)}
+                  className="mt-0.5 h-4 w-4"
+                />
+                <span>
+                  <span className="block text-sm font-medium">Mostrar las ofertas primero</span>
+                  <span className="block text-xs text-neutral-500">
+                    Reúne al inicio del menú los platos con oferta activa hoy, con su botón en la barra de
+                    categorías. Desactivado, cada oferta se sigue viendo con su precio tachado dentro de su
+                    categoría. Las ofertas se configuran en <strong>Platos</strong>.
                   </span>
                 </span>
               </label>
@@ -366,6 +391,7 @@ export function AppearanceEditor({
                     placeholderImages={placeholder}
                     showDishPhotos={state.showDishPhotos}
                     showCategoryPhotos={state.showCategoryPhotos}
+                    showOffersSection={state.showOffersSection}
                   />
                 </div>
               </MenuTheme>

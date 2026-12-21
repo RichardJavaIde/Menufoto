@@ -69,6 +69,7 @@ export async function getTvData(token: string) {
     fontBody: settings?.fontBody ?? null,
     showDishPhotos: settings?.showDishPhotos ?? true,
     showCategoryPhotos: settings?.showCategoryPhotos ?? true,
+    showOffersSection: settings?.showOffersSection ?? true,
   };
 
   const slides: TvSlideConfig[] = screen.slides.map((s) => ({
